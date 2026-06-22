@@ -372,43 +372,45 @@ export function ControlPanel(props: Props) {
               </li>
             ))}
           </ul>
+        </div>
+      )}
 
-          {selectedId && (
-            <div className="edit-box">
-              {isEdited && (
-                <p className="edited-summary">
-                  ✏️ Edited route — {((activeDistanceM ?? 0) / 1000).toFixed(2)} km · ↗{' '}
-                  {Math.round(activeAscentM ?? 0)} m
-                  {routeTime(activeDistanceM ?? 0) ? ` · ⏱ ${routeTime(activeDistanceM ?? 0)}` : ''}
-                </p>
-              )}
-              {mode !== 'edit' ? (
-                <button className="secondary" onClick={onEnterEdit}>
-                  Edit route
+      {mode !== 'create' && selectedId && (
+        <div className="edit-box">
+          {isEdited && (
+            <p className="edited-summary">
+              ✏️ Edited route — {((activeDistanceM ?? 0) / 1000).toFixed(2)} km · ↗{' '}
+              {Math.round(activeAscentM ?? 0)} m
+              {routeTime(activeDistanceM ?? 0) ? ` · ⏱ ${routeTime(activeDistanceM ?? 0)}` : ''}
+            </p>
+          )}
+          {mode !== 'edit' ? (
+            <button className="secondary" onClick={onEnterEdit}>
+              Edit route
+            </button>
+          ) : (
+            <div className="edit-active">
+              <p className="edit-hint">
+                Drag a pin to reshape · click the map to add a point · click a pin to remove it.
+              </p>
+              {rerouting && <p className="progress">Re-routing…</p>}
+              <div className="edit-actions">
+                <button className="secondary" onClick={onResetEdit} disabled={rerouting}>
+                  Reset
                 </button>
-              ) : (
-                <div className="edit-active">
-                  <p className="edit-hint">
-                    Drag a pin to reshape · click the map to add a point · click a pin to remove it.
-                  </p>
-                  {rerouting && <p className="progress">Re-routing…</p>}
-                  <div className="edit-actions">
-                    <button className="secondary" onClick={onResetEdit} disabled={rerouting}>
-                      Reset
-                    </button>
-                    <button className="secondary" onClick={onDoneEdit} disabled={rerouting}>
-                      Done
-                    </button>
-                  </div>
-                </div>
-              )}
+                <button className="secondary" onClick={onDoneEdit} disabled={rerouting}>
+                  Done
+                </button>
+              </div>
             </div>
           )}
-
-          <button className="download" onClick={onDownload} disabled={!selectedId}>
-            Download GPX{isEdited ? ' (edited)' : ''}
-          </button>
         </div>
+      )}
+
+      {mode !== 'create' && (
+        <button className="download" onClick={onDownload} disabled={!selectedId}>
+          Download GPX{isEdited ? ' (edited)' : ''}
+        </button>
       )}
     </aside>
   );
