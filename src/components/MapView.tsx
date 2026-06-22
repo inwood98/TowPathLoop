@@ -3,6 +3,7 @@ import L from 'leaflet';
 import { useEffect } from 'react';
 import { useMap } from 'react-leaflet';
 import type { LatLon, TrackPoint } from '../lib/geo';
+import { computeKmPositions } from '../lib/geo';
 import { DEFAULT_CENTER, DEFAULT_ZOOM } from '../config';
 
 // Default Leaflet marker icons reference asset files that Vite won't resolve;
@@ -59,6 +60,28 @@ function FitToRoute({ points, fitKey }: { points: TrackPoint[] | null; fitKey: s
   return null;
 }
 
+function KmMarkers({ points }: { points: TrackPoint[] | null }) {
+  if (!points || points.length < 2) return null;
+  const positions = computeKmPositions(points);
+  return (
+    <>
+      {positions.map(({ lat, lon, km }) => (
+        <Marker
+          key={km}
+          position={[lat, lon]}
+          icon={L.divIcon({
+            className: '',
+            html: `<div class="km-marker">${km}</div>`,
+            iconSize: [20, 20],
+            iconAnchor: [10, 10],
+          })}
+          interactive={false}
+        />
+      ))}
+    </>
+  );
+}
+
 interface Props {
   start: LatLon | null;
   routePoints: TrackPoint[] | null;
@@ -99,6 +122,7 @@ export function MapView({
       {polyline.length > 1 && (
         <Polyline positions={polyline} pathOptions={{ color: '#38bdf8', weight: 5, opacity: 0.9 }} />
       )}
+      <KmMarkers points={routePoints} />
       {markers?.points.map((pt, i) =>
         markers.draggable.includes(i) ? (
           <Marker

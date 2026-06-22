@@ -194,3 +194,17 @@ html, body, #root {
 @media (max-width: 720px) {
   .layout { grid-template-columns: 1fr; grid-template-rows: auto 1fr; height: auto; }
 }
+
+.km-marker {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #1e293b;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
