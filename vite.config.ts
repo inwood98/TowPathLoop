@@ -9,6 +9,7 @@ import react from '@vitejs/plugin-react';
 // The app code uses these relative paths, so everything stays same-origin.
 export default defineConfig({
   plugins: [react()],
+  base: '/TowPathLoop/',
   server: {
     proxy: {
       '/brouter': {
