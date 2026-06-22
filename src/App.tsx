@@ -23,6 +23,7 @@ import {
 } from './lib/editing';
 import { fetchNearbyWater, nearestWaterBearing } from './lib/water';
 import { parsePaceToSecPerKm } from './lib/pace';
+import { useSavedRoutes } from './lib/savedRoutes';
 import { buildGpx, downloadGpx } from './lib/gpx';
 import { DEFAULT_CENTER, DEFAULT_TARGET_KM } from './config';
 
@@ -73,10 +74,12 @@ export default function App() {
   const abortRef = useRef<AbortController | null>(null);
   const editAbortRef = useRef<AbortController | null>(null);
 
-  const selectedCandidate = useMemo(
-    () => candidates.find((c) => c.id === selectedId) ?? null,
-    [candidates, selectedId],
-  );
+  const { saved, saveRoute, unsaveRoute, isSaved } = useSavedRoutes();
+
+  const selectedCandidate = useMemo(() => {
+    const all = [...candidates, ...saved.filter((s) => !candidates.some((c) => c.id === s.id))];
+    return all.find((c) => c.id === selectedId) ?? null;
+  }, [candidates, saved, selectedId]);
 
   // What the map / chart / GPX use.
   const activeRoute: ActiveRoute | null =
@@ -436,6 +439,10 @@ export default function App() {
         onClearDraft={handleClearDraft}
         onDoneCreate={handleDoneCreate}
         onToggleClosed={handleToggleClosed}
+        saved={saved}
+        isSaved={isSaved}
+        onSave={saveRoute}
+        onUnsave={unsaveRoute}
       />
       <main className="content">
         <MapView

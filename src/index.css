@@ -208,3 +208,25 @@ html, body, #root {
   justify-content: center;
   pointer-events: none;
 }
+
+.star {
+  background: none;
+  border: none;
+  font-size: 16px;
+  cursor: pointer;
+  padding: 0 4px;
+  color: #94a3b8;
+  line-height: 1;
+  flex-shrink: 0;
+}
+.star.starred {
+  color: #f59e0b;
+}
+.candidate-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+}
+.saved-section {
+  margin-bottom: 0.5rem;
+}

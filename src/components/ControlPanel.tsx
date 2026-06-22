@@ -48,6 +48,10 @@ interface Props {
   onClearDraft: () => void;
   onDoneCreate: () => void;
   onToggleClosed: (closed: boolean) => void;
+  saved: RouteCandidate[];
+  isSaved: (id: string) => boolean;
+  onSave: (c: RouteCandidate) => void;
+  onUnsave: (id: string) => void;
 }
 
 const GEOCODE_DEBOUNCE_MS = 1100; // honour Nominatim's max 1 req/sec policy
@@ -100,6 +104,10 @@ export function ControlPanel(props: Props) {
     onClearDraft,
     onDoneCreate,
     onToggleClosed,
+    saved,
+    isSaved,
+    onSave,
+    onUnsave,
   } = props;
 
   const [postcode, setPostcode] = useState('');
@@ -286,6 +294,43 @@ export function ControlPanel(props: Props) {
         </div>
       )}
 
+      {saved.length > 0 && mode !== 'create' && (
+        <div className="candidates saved-section">
+          <h2>Saved</h2>
+          <ul>
+            {saved.map((c) => (
+              <li
+                key={c.id}
+                className={`candidate${c.id === selectedId ? ' selected' : ''}`}
+                onClick={() => onSelect(c.id)}
+              >
+                <div className="candidate-rank">★</div>
+                <div className="candidate-stats">
+                  <div className="dist">{(c.distanceM / 1000).toFixed(2)} km</div>
+                  <div className="ascent">↗ {Math.round(c.ascentM)} m ascent</div>
+                  {routeTime(c.distanceM) && (
+                    <div className="time">⏱ {routeTime(c.distanceM)} at {paceInput}/km</div>
+                  )}
+                  {c.riversideFraction != null && (
+                    <div className="riverside">🌊 {Math.round(c.riversideFraction * 100)}% riverside</div>
+                  )}
+                </div>
+                <button
+                  className="star starred"
+                  title="Remove from saved"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onUnsave(c.id);
+                  }}
+                >
+                  ★
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       {mode !== 'create' && candidates.length > 0 && (
         <div className="candidates">
           <h2>Routes</h2>
@@ -296,21 +341,33 @@ export function ControlPanel(props: Props) {
                 className={`candidate${c.id === selectedId ? ' selected' : ''}`}
                 onClick={() => onSelect(c.id)}
               >
-                <div className="candidate-rank">{c.kind === 'created' ? '✏️' : `#${i + 1}`}</div>
-                <div className="candidate-stats">
-                  <div className="dist">
-                    {(c.distanceM / 1000).toFixed(2)} km
-                    {c.kind === 'created' && <span className="tag"> created</span>}
-                    {c.kind !== 'created' && !inTolerance(c) && <span className="off"> (off target)</span>}
+                <div className="candidate-header">
+                  <div className="candidate-rank">{c.kind === 'created' ? '✏️' : `#${i + 1}`}</div>
+                  <div className="candidate-stats">
+                    <div className="dist">
+                      {(c.distanceM / 1000).toFixed(2)} km
+                      {c.kind === 'created' && <span className="tag"> created</span>}
+                      {c.kind !== 'created' && !inTolerance(c) && <span className="off"> (off target)</span>}
+                    </div>
+                    <div className="ascent">↗ {Math.round(c.ascentM)} m ascent</div>
+                    {routeTime(c.distanceM) && (
+                      <div className="time">⏱ {routeTime(c.distanceM)} at {paceInput}/km</div>
+                    )}
+                    {c.riversideFraction != null && (
+                      <div className="riverside">🌊 {Math.round(c.riversideFraction * 100)}% riverside</div>
+                    )}
+                    <div className="profile">via {c.profile}</div>
                   </div>
-                  <div className="ascent">↗ {Math.round(c.ascentM)} m ascent</div>
-                  {routeTime(c.distanceM) && (
-                    <div className="time">⏱ {routeTime(c.distanceM)} at {paceInput}/km</div>
-                  )}
-                  {c.riversideFraction != null && (
-                    <div className="riverside">🌊 {Math.round(c.riversideFraction * 100)}% riverside</div>
-                  )}
-                  <div className="profile">via {c.profile}</div>
+                  <button
+                    className={`star${isSaved(c.id) ? ' starred' : ''}`}
+                    title={isSaved(c.id) ? 'Remove from saved' : 'Save route'}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      isSaved(c.id) ? onUnsave(c.id) : onSave(c);
+                    }}
+                  >
+                    {isSaved(c.id) ? '★' : '☆'}
+                  </button>
                 </div>
               </li>
             ))}
