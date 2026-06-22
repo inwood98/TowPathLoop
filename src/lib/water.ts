@@ -12,8 +12,8 @@ import {
   type TrackPoint,
 } from './geo';
 
-/** Base path for Overpass requests — hits the Vite proxy in the browser. */
-export const OVERPASS_BASE = '/overpass';
+/** Base URL for Overpass requests. Dev proxy rewrites /overpass → overpass-api.de; prod hits it directly. */
+export const OVERPASS_BASE = import.meta.env.DEV ? '/overpass' : 'https://overpass-api.de';
 
 /** A trackpoint counts as "riverside" within this distance of a waterway. */
 export const RIVER_PROXIMITY_M = 35;

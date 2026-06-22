@@ -1,7 +1,7 @@
 import type { LatLon } from './geo';
 
-/** Base path for Nominatim requests — hits the Vite proxy in the browser. */
-export const NOMINATIM_BASE = '/nominatim';
+/** Base URL for Nominatim requests. Dev proxy rewrites /nominatim → nominatim.openstreetmap.org; prod hits it directly. */
+export const NOMINATIM_BASE = import.meta.env.DEV ? '/nominatim' : 'https://nominatim.openstreetmap.org';
 
 export interface GeocodeResult extends LatLon {
   displayName: string;

@@ -48,8 +48,8 @@ export const RADIUS_MAX_FACTOR = 1.6;
 /** Max binary-search iterations per seed bearing. */
 export const MAX_ITERATIONS = 6;
 
-/** Base path for BRouter requests. In the browser this hits the Vite proxy. */
-export const BROUTER_BASE = '/brouter';
+/** Base URL for BRouter requests. Dev proxy rewrites /brouter → brouter.de; prod hits it directly. */
+export const BROUTER_BASE = import.meta.env.DEV ? '/brouter' : 'https://brouter.de';
 
 // --- Types -----------------------------------------------------------------
 
