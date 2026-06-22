@@ -118,3 +118,37 @@ export function totalAscentMeters(points: TrackPoint[], thresholdM = 1): number 
   }
   return ascent;
 }
+
+/**
+ * Walk the track and return the interpolated lat/lon at each 1 km boundary.
+ * Returns one entry per km crossed (km=1, km=2, …). Empty if route < 1 km.
+ */
+export function computeKmPositions(
+  points: TrackPoint[],
+): Array<{ lat: number; lon: number; km: number }> {
+  if (points.length < 2) return [];
+  const result: Array<{ lat: number; lon: number; km: number }> = [];
+  let accumulated = 0;
+  let nextKm = 1;
+
+  for (let i = 1; i < points.length; i++) {
+    const a = points[i - 1];
+    const b = points[i];
+    const segLen = haversineMeters(a, b);
+
+    while (nextKm * 1000 <= accumulated + segLen) {
+      const target = nextKm * 1000;
+      const t = segLen > 0 ? (target - accumulated) / segLen : 0;
+      result.push({
+        lat: a.lat + t * (b.lat - a.lat),
+        lon: a.lon + t * (b.lon - a.lon),
+        km: nextKm,
+      });
+      nextKm++;
+    }
+
+    accumulated += segLen;
+  }
+
+  return result;
+}
