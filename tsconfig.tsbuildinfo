@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/config.ts","./src/main.tsx","./src/vite-env.d.ts","./src/components/controlpanel.tsx","./src/components/elevationchart.tsx","./src/components/mapview.tsx","./src/lib/editing.ts","./src/lib/geo.ts","./src/lib/geocode.ts","./src/lib/gpx.ts","./src/lib/pace.ts","./src/lib/routing.ts","./src/lib/water.ts","./scripts/test-route.ts"],"version":"5.9.3"}
